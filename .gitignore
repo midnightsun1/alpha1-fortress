@@ -1,0 +1,5 @@
+node_modules/
+www/
+android/
+*.apk
+alpha1-fortress-3d.html

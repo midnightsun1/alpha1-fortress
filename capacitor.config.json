@@ -1,0 +1,6 @@
+{
+  "appId": "com.alpha1.fortress3d",
+  "appName": "Alpha1 Fortress 3D",
+  "webDir": "www",
+  "android": { "backgroundColor": "#05040f" }
+}

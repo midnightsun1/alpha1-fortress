@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05040f">
+<title>Alpha1 Fortress 3D</title>
+<style>
+  html,body{margin:0;height:100%;background:#05040f;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:"DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace}
+  #app,#app canvas{position:fixed;inset:0;display:block}
+  .scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.16) 0 2px,transparent 2px 4px);z-index:5}
+  .hud{position:fixed;z-index:6;pointer-events:none;font-weight:bold;text-shadow:0 0 8px currentColor}
+  #score{top:14px;left:18px;color:#7ffcff;font-size:clamp(16px,2.6vw,30px)}
+  #hi{top:calc(14px + clamp(18px,3vw,34px));left:18px;color:#ff3bb0;font-size:clamp(13px,2vw,24px)}
+  #lives{top:14px;right:18px;color:#38e8ff;font-size:clamp(16px,2.6vw,28px);letter-spacing:6px}
+  #alt{left:18px;top:30%;height:38%;width:22px;border:2px solid #7ffcff;border-radius:6px;background:rgba(10,15,30,.6);box-shadow:0 0 10px #38e8ff66}
+  #alt:before{content:"ALT";position:absolute;top:-24px;left:-4px;color:#7ffcff;font-size:14px}
+  #altmark{position:absolute;left:-4px;width:26px;height:8px;margin-bottom:-4px;background:#ffd23a;box-shadow:0 0 10px #ffd23a}
+  #fuel{bottom:16px;left:50%;transform:translateX(-50%);width:min(44vw,420px);height:20px;border:2px solid #ffd23a;border-radius:6px;background:#111a}
+  #fuel:before{content:"FUEL";position:absolute;left:-62px;top:-1px;color:#ffd23a;font-size:16px}
+  #fuelfill{height:100%;width:100%;border-radius:3px;background:linear-gradient(90deg,#ff3b3b,#ffd23a,#3bff8a)}
+  .btn{position:fixed;z-index:7;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;touch-action:none}
+  #fire{right:max(24px,env(safe-area-inset-right));bottom:56px;width:110px;height:110px;background:rgba(255,59,176,.22);border:3px solid #ff6bd0;box-shadow:0 0 18px #ff3bb0;font-size:22px}
+  #cam{right:18px;top:56px;border-radius:8px;padding:8px 12px;background:rgba(56,232,255,.12);border:2px solid #38e8ff;font-size:13px;color:#7ffcff}
+  #stage{top:calc(18px + clamp(62px,8vw,92px));left:18px;color:#7ffcff;font-size:clamp(12px,1.7vw,17px)}
+  #bossbar{display:none;top:30px;left:50%;transform:translateX(-50%);width:min(40vw,380px);height:14px;border:2px solid #ff3bb0;border-radius:6px;background:#1a0710cc}
+  #bossbar span{position:absolute;top:-1px;left:50%;transform:translate(-50%,-100%);color:#ff6bd0;font-size:13px;white-space:nowrap}
+  #bossfill{height:100%;width:100%;background:linear-gradient(90deg,#ff2a4a,#ff3bb0)}
+  #banner{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;font-weight:bold;font-size:clamp(40px,8vw,96px);color:#ffd23a;text-shadow:0 0 18px #ffb300;letter-spacing:.08em}
+  #banner small{font-size:.35em;color:#7ffcff;text-shadow:0 0 10px #38e8ff;margin-top:8px}
+  #weap{top:calc(18px + clamp(84px,10.5vw,118px));left:18px;color:#ff9a3a;font-size:clamp(12px,1.7vw,17px)}
+  #toast{top:38%;left:50%;transform:translateX(-50%);color:#fff;font-size:clamp(18px,3.4vw,34px);opacity:0;transition:opacity .25s;text-shadow:0 0 12px #ffb300,0 0 4px #000;white-space:nowrap}
+  #hangar{display:flex;align-items:center;gap:14px;margin:0 0 2vh;pointer-events:auto}
+  .harrow{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#7ffcff;border:2px solid #38e8ff;background:rgba(56,232,255,.12);cursor:pointer;touch-action:none}
+  .hcard{display:grid;grid-template-columns:auto minmax(0,1fr);width:min(520px,70vw);gap:2px 14px;align-items:center;padding:10px 14px;border:2px solid #7ffcff55;border-radius:14px;background:rgba(8,12,30,.6)}
+  #shipPrev{grid-row:1/4;width:min(260px,34vw);height:min(150px,26vh)}
+  #shipName{font-weight:bold;font-size:clamp(18px,2.6vw,28px);color:#ffd23a;text-shadow:0 0 10px #ffb300}
+  #shipDesc{font-size:13px;color:#7ffcffcc;min-height:2.4em}
+  #stats{display:grid;grid-template-columns:auto 110px;gap:4px 8px;font-size:11px;color:#9fd0ff;align-items:center}
+  #stats span{height:7px;border-radius:4px;background:#ffffff1a;overflow:hidden}#stats i{display:block;height:100%;background:linear-gradient(90deg,#38e8ff,#ffd23a)}
+  #spd{top:calc(18px + clamp(40px,5.5vw,64px));left:18px;color:#ffd23a;font-size:clamp(12px,1.8vw,18px)}
+  #stick{position:fixed;z-index:7;left:calc(max(16px,env(safe-area-inset-left)) + min(95px,20vh));top:calc(100% - min(140px,28vh));width:min(190px,40vh);height:min(190px,40vh);margin:calc(min(190px,40vh) / -2) 0 0 calc(min(190px,40vh) / -2);border-radius:50%;border:2px solid #7ffcff88;background:rgba(10,20,40,.35);pointer-events:none;opacity:.55;transition:opacity .15s}
+  #stick.on{opacity:1}
+  #stick .lab{position:absolute;transform:translate(-50%,-50%);font-size:12px;font-weight:bold;color:#7ffcff;text-shadow:0 0 6px #38e8ff}
+  #stick .lab.spd{color:#ffd23a;text-shadow:0 0 6px #ffb300}
+  #stick .lab.alt{font-size:15px}
+  #stick .lab.ray{left:50%;top:50%;width:62px;height:1px;background:linear-gradient(90deg,transparent 30%,#7ffcff66);transform-origin:0 0;}
+  #knob{position:absolute;left:calc(50% - 26px);top:calc(50% - 26px);width:52px;height:52px;border-radius:50%;background:rgba(127,252,255,.4);border:2px solid #fff}
+  .hint{max-width:calc(100% - 420px);overflow:hidden;text-overflow:ellipsis;position:fixed;left:50%;transform:translateX(-50%);top:16px;white-space:nowrap;z-index:6;color:#7ffcff99;font-size:12px;pointer-events:none}
+  .overlay{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(ellipse at center,rgba(5,4,15,.25),rgba(5,4,15,.75))}
+  .t1{font-size:clamp(48px,11vw,140px);font-weight:bold;background:linear-gradient(#fff,#7ffcff 45%,#2b7bff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #38e8ff)}
+  .t2{font-size:clamp(22px,5vw,64px);font-weight:bold;color:#ffd23a;letter-spacing:.35em;margin:-4px 0 4vh .35em;text-shadow:0 0 14px #ffb300}
+  .blink{font-size:clamp(16px,3vw,34px);color:#fff;letter-spacing:.3em;animation:b 1s steps(2) infinite;text-shadow:0 0 10px #fff}
+  .small{margin-top:14px;color:#7ffcffaa;font-size:clamp(11px,1.6vw,15px);text-align:center;line-height:1.6}
+  @media (max-width:900px),(max-height:450px){.hint{display:none}#fire{width:88px;height:88px;bottom:28px;font-size:18px}}
+  body.titleon .hud,body.titleon #stick,body.titleon #fire,body.titleon #cam,body.titleon .hint{visibility:hidden}
+  #pauseBtn{right:18px;top:104px;width:44px;height:40px;border-radius:8px;background:rgba(56,232,255,.12);border:2px solid #38e8ff;font-size:16px;color:#7ffcff}
+  #pause{display:none;pointer-events:auto;background:rgba(5,4,15,.72);z-index:9}
+  .pbtns{display:flex;gap:16px;margin-top:3vh;flex-wrap:wrap;justify-content:center}
+  .pbtn{min-width:190px;padding:14px 20px;border-radius:12px;text-align:center;font-weight:bold;font-size:18px;color:#fff;background:rgba(56,232,255,.18);border:2px solid #38e8ff;box-shadow:0 0 14px #38e8ff55;cursor:pointer}
+  .pbtn.alt2{background:rgba(255,210,58,.15);border-color:#ffd23a;box-shadow:0 0 14px #ffd23a55}
+  body.titleon #pauseBtn{visibility:hidden}
+  @keyframes b{50%{opacity:0}}
+  #over{display:none}
+  .go{font-size:clamp(40px,9vw,110px);font-weight:bold;color:#ff3bb0;text-shadow:0 0 20px #ff3bb0}
+  @media (max-height:450px){#title .t1{font-size:38px;line-height:1}#title .t2{font-size:16px;margin:2px 0 6px .35em}#title .small{display:none}#title .blink{font-size:16px}
+    #hangar{margin-bottom:6px;gap:8px}.hcard{padding:6px 10px;width:min(480px,66vw)}#shipPrev{height:min(120px,30vh)}.harrow{width:44px;height:44px}#stats{gap:2px 8px}#shipDesc{min-height:0}}
+</style>
+</head>
+<body class="titleon">
+<div id="app"></div>
+<div class="scan"></div>
+<div id="score" class="hud">SCORE 0000000</div>
+<div id="hi" class="hud">HI 0000000</div>
+<div id="lives" class="hud">▲▲▲</div>
+<div id="fuel" class="hud"><div id="fuelfill"></div></div>
+<div id="cam" class="btn">CAM: ISO</div>
+<div id="pauseBtn" class="btn">II</div>
+<div id="fire" class="btn">FIRE</div>
+<div id="spd" class="hud">SPEED NORM</div>
+<div id="weap" class="hud">GUN LV1</div>
+<div id="toast" class="hud"></div>
+<div id="stage" class="hud">STAGE 1</div>
+<div id="banner"></div>
+<div id="bossbar" class="hud"><span>HEX-CORE</span><div id="bossfill"></div></div>
+<div id="stick"><div id="knob"></div></div>
+<div class="hint">Push the joystick where you want the plane to go · up-right FAST · down-left SLOW · up/down altitude</div>
+<div id="title" class="overlay">
+  <div class="t1">ALPHA1</div>
+  <div class="t2">FORTRESS 3D</div>
+  <div id="hangar">
+    <div id="prevShip" class="harrow">◀</div>
+    <div class="hcard">
+      <canvas id="shipPrev"></canvas>
+      <div id="shipName">VIPER MK2</div><div id="shipDesc">Balanced fighter</div>
+      <div id="stats"><b>SPEED</b><span><i></i></span><b>AGILITY</b><span><i></i></span><b>POWER</b><span><i></i></span><b>ARMOR</b><span><i></i></span></div>
+    </div>
+    <div id="nextShip" class="harrow">▶</div>
+  </div>
+  <div class="blink">TAP TO START</div>
+  <div class="small">Tall walls: fly through the hole · Low walls: fly over or under · watch your shadow<br>Shoot fuel tanks to refuel · CAM button = ISO / full-3D chase view</div>
+</div>
+<div id="over" class="overlay"><div class="go">GAME OVER</div><div class="blink">BACK TO HANGAR…</div></div>
+<div id="pause" class="overlay"><div class="go" style="color:#7ffcff;text-shadow:0 0 20px #38e8ff">PAUSED</div><div class="pbtns"><div id="resumeBtn" class="pbtn">▶ RESUME</div><div id="hangarBtn" class="pbtn alt2">✈ CHANGE PLANE</div><div id="soundBtn" class="pbtn">🔊 SOUND ON</div></div><div class="small">Change plane starts a new game</div></div>
+<script>/*__GAME__*/</script>
+</body>
+</html>
