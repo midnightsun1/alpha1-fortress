@@ -1,6 +1,6 @@
 {
   "name": "alpha1-fortress-3d",
-  "version": "1.0.0",
+  "version": "9.1.0",
   "private": true,
   "description": "Alpha1 Fortress 3D - personal isometric 3D shooter (Three.js), packaged as an Android APK with Capacitor",
   "type": "module",

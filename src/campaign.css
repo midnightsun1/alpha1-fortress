@@ -1,0 +1,68 @@
+#v9{font:700 12px/1.3 "DejaVu Sans Mono",monospace;color:#d5faff}
+#v9 [hidden]{display:none!important}
+#v9 button{padding:9px 12px;min-height:38px;border:1px solid #59ddff88;background:#05162bf2;color:#88edff;border-radius:8px;font:inherit;cursor:pointer;touch-action:manipulation}
+#v9 button:hover,#v9 button[aria-pressed=true]{color:#03191c;background:#76ffe1}
+#v9 button:disabled{opacity:.5;cursor:default}
+#dock9{position:fixed;z-index:11;bottom:14px;display:flex;gap:7px;justify-content:center;width:100%}
+#v9 #continue9,#v9 #done9,#v9 #resume9{color:#ffca67;border-color:#ffb747;background:#28190d}
+#bay9{position:fixed;z-index:24;inset:0;margin:auto;max-height:94dvh;width:min(95vw,720px);height:max-content;overflow:auto;overscroll-behavior:contain;background:linear-gradient(135deg,#0c243d,#050918);border:1px solid #54dffe85;border-radius:15px;box-shadow:0 0 0 150vmax #010517ee;touch-action:pan-y}
+html:has(#bay9:not([hidden])),body:has(#bay9:not([hidden])){touch-action:pan-y}
+body:has(#bay9:not([hidden])) #tools,body:has(#panel:not([hidden])) #dock9{display:none}
+#bay9 header,#shop9>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#bay9 header{padding:6px 16px;position:sticky;top:0;z-index:1;background:#061629;border-bottom:1px solid #61eeff35;letter-spacing:.18em}
+.bayGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,252px),1fr));gap:12px 24px;padding:8px 16px 14px}
+#bay9 h3{font-size:12px;letter-spacing:.09em;margin:9px 0;color:#ffbf61}
+#levels9{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#levels9 button{padding:4px;font-size:11px}
+#bay9 p,#bay9 li,#shop9 small{display:block;color:#a9c4d9;font-size:11px;margin:7px 0;line-height:1.45}
+#bay9 li b,#balance9{color:#71ffcb}
+#shop9>div{padding:7px 0;border-bottom:1px solid #77e6fa30}
+#shop9 small{margin:3px 0}
+#weapon9,#goal9{position:fixed;z-index:7;left:18px}
+#v9 #weapon9{top:calc(39px + clamp(84px,10.5vw,118px));padding:5px 9px;min-height:35px;color:#ffcc79;border-color:#ffa532}
+#goal9{top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 8px;pointer-events:none;background:#061321dd;color:#7dffcb;border-radius:5px;font-size:11px}
+body:has(#bossbar[style*="block"]) #goal9{top:47px}
+@media(max-width:580px){
+ #dock9{bottom:8px;gap:4px}
+ #dock9 button{padding:5px;font-size:10px}
+ #goal9{top:5px;font-size:10px}
+ body:has(#bossbar[style*="block"]) #goal9{top:5px}
+ #score,#hi,#spd,#stage,#weap,#lives{margin-top:15px}
+ #v9 #weapon9{top:141px}
+ #bossbar{top:189px;width:36vw}
+ #title{padding-bottom:42px}
+ #title .small{display:none}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #dock9{bottom:4px}
+ #dock9 button{min-height:30px;padding:4px 8px;font-size:11px}
+ #title{padding-bottom:33px}
+ #v9 #weapon9{font-size:11px;min-height:30px}
+ #goal9{font-size:10px}
+ #bay9 li{margin:3px 0}
+ #bay9 p{margin:4px 0}
+ #bay9 header{padding:4px 12px}
+ #shop9>div{padding:3px 0}
+ .bayGrid{padding:3px 15px}
+}
+@media(orientation:landscape) and (max-height:370px){
+ #v9 #weapon9{left:145px;top:48px;min-height:30px}
+ #goal9{top:3px}
+ #title #shipPrev{height:75px}
+ #title .hcard{padding:3px 8px}
+ #title #shipDesc{display:none}
+}
+#title .blink{animation:none}
+#banner small{max-width:86vw;text-align:center;letter-spacing:.04em}
+#goal9{max-width:82vw;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:580px){
+ #banner small{font-size:12px}
+ #v9 #weapon9{top:144px}
+ #dock9 button{white-space:nowrap}
+}
+@media(max-height:320px) and (orientation:landscape){
+ #dock9{bottom:2px}
+ #title .hcard{padding:2px 6px}
+ #title #shipPrev{height:65px}
+ #banner small{font-size:10px}
+}
