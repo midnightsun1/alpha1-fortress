@@ -192,3 +192,10 @@ body:has(#canopy:not([hidden])) #banner{justify-content:flex-start;padding-top:1
  #v9 #weapon9{left:151px;top:46px}
 }
 @media(max-width:355px){#stick{--size:132px}}
+
+#flight #surge{position:fixed;pointer-events:auto;z-index:7;right:max(24px,env(safe-area-inset-right));bottom:179px;width:110px;padding:5px;border:2px solid #ffbf61;color:#ffda91;background:#25190ce8;letter-spacing:1px}
+#flight #surge[data-active="true"]{background:#ffa43a;color:#151022;opacity:1;box-shadow:0 0 14px #ffb54b}
+#flight #surge:disabled{opacity:.8}
+@media(max-width:900px),(max-height:450px){#flight #surge{bottom:125px;width:88px}}
+@media(orientation:portrait){#flight #surge{bottom:147px}}
+@media(max-height:355px) and (orientation:landscape){#flight #surge{bottom:48px;right:111px;width:82px}}

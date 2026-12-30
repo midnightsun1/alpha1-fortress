@@ -628,10 +628,14 @@ function updateBombs(dt){
     scene.remove(b.mesh);bombs.splice(i,1);
   }
 }
+let surgeTime=0, recharge=0, surgePending=false;
+function requestSurge(){
+  if(state==='play'&&!paused&&!replaying&&P.alive&&!surgeTime&&!recharge)surgePending=true;
+}
 function fire() {
   if (P.cd > 0 || !P.alive) return;
-  const mode=state==='play'?ops.weapon:0;
-  const rate=1+ops.mods[2]*.15;
+  const mode=state==='play'&&!surgeTime?ops.weapon:0;
+  const rate=(1+ops.mods[2]*.15)*(surgeTime?1.65:1);
   if(mode===2||mode===3){
     if(mode===2&&P.missiles>0){P.missiles--;launchMissile();P.cd=.62/rate;return}
     if(mode===3&&ops.bombs>0){dropBomb();P.cd=.95/rate;return}
@@ -644,7 +648,7 @@ function fire() {
   }
   P.cd = SHIP.cd * (P.wlv >= 3 ? 0.8 : 1)/rate;
   // [x offset, sideways speed]: Lv1 twin, Lv2 3-way spread, Lv3 5-way
-  const pat = P.wlv === 1 ? [[-0.5, 0], [0.5, 0]] : P.wlv === 2 ? [[-0.5, 0], [0.5, 0], [0, -9], [0, 9]].slice(0, 4) : [[-0.5, 0], [0.5, 0], [0, -7], [0, 7], [0, -15], [0, 15]];
+  const pat = surgeTime ? [[-.5,0],[.5,0],[0,-8],[0,8],[0,-17],[0,17]] : P.wlv === 1 ? [[-0.5, 0], [0.5, 0]] : P.wlv === 2 ? [[-0.5, 0], [0.5, 0], [0, -9], [0, 9]].slice(0, 4) : [[-0.5, 0], [0.5, 0], [0, -7], [0, 7], [0, -15], [0, 15]];
   for (const [ox, vx] of pat) {
     const m = new THREE.Mesh(GEO.shot, M.shot); m.rotation.y = -Math.atan2(vx, 62);
     m.position.set(P.x + ox, P.y, P.z - 1.8); scene.add(m); shots.push({ m, life: 1.1, vx });
@@ -775,7 +779,7 @@ function setPaused(v) {
   if (state !== 'play') return;
   ops.screen(state,v);
   controls.screenState(state,v,!!tape?.frames.length);
-  paused = v; hud.pause.style.display = v ? 'flex' : 'none'; clock.getDelta();
+  surgePending=false;paused = v; hud.pause.style.display = v ? 'flex' : 'none'; clock.getDelta();
   if (ac) { if (v) ac.suspend(); else ac.resume(); }
   hud.banner.style.visibility = v ? 'hidden' : '';
   input.fire = false; fireId = null;
@@ -1336,6 +1340,17 @@ function replay(){
   start(true);
 }
 const controls=flight({playing:()=>state==='play'&&!paused&&!replaying,paint,replay});
+const surgeButton=document.getElementById('surge');
+surgeButton.addEventListener('pointerdown',e=>{e.stopPropagation();requestSurge()});
+surgeButton.addEventListener('click',e=>{if(!e.detail)requestSurge();surgeButton.blur()});
+addEventListener('keydown',e=>{if(!e.repeat&&e.code==='KeyF')requestSurge()});
+function drawSurge(){
+  const label=surgeTime?'GO '+Math.ceil(surgeTime)+'s':recharge?Math.ceil(recharge)+'s':'SURGE';
+  if(surgeButton.textContent!==label)surgeButton.textContent=label;
+  surgeButton.disabled=!!(surgeTime||recharge||!P.alive||replaying);
+  surgeButton.dataset.active=String(!!surgeTime);
+}
+
 const instruments8=instruments(scene,sun,controls.cfg);
 let ambushIn=15;
 function start(watch=false,cp=null) {
@@ -1351,6 +1366,7 @@ function start(watch=false,cp=null) {
   bombs.length=0;ambushIn=15;
   cursor=carry=time=0;seed=tape.seed;
   P.z=0;camLook.set(0,2,-8);camera.position.set(0,3,7.5);
+  surgeTime=recharge=0;surgePending=false;surgeButton.disabled=false;surgeButton.textContent="SURGE";surgeButton.dataset.active="false";
   energy=100;spin=dodge=cool=0;exhausted=threatActive=false;
   controls.screenState('play',false,false);instruments8.reset();
   effects.reset();
@@ -1432,9 +1448,22 @@ function update(dt) {
     else Object.assign(input,stickInput);
     input.fire=!!(keys.Space||fireId!==null);
     flags=controls.read(dt,input,keys,joy.id!==null);
+    if(surgePending){flags|=16;surgePending=false}
     if(tape.frames.length<108000)tape.frames.push([dt,input.x,input.alt,input.spd,input.fire,flags,ops.weapon]);
   }
 
+  if(!auto){
+    if(surgeTime>0){
+      surgeTime=Math.max(0,surgeTime-dt);
+      if(surgeTime<1e-6||!P.alive){surgeTime=0;recharge=30}
+    }else recharge=Math.max(0,recharge-dt);
+    if(recharge<1e-6)recharge=0;
+    if((flags&16)&&P.alive&&!recharge&&!surgeTime){
+      surgeTime=5;P.cd=0;toast('SURGE · AUTO FIRE');
+      if(!replaying)controls.buzz(40);
+    }
+    drawSurge();
+  }else{surgeTime=recharge=0;surgePending=false}
   cool=Math.max(0,cool-dt);spin=Math.max(0,spin-dt);dodge=Math.max(0,dodge-dt);
   if(P.alive && !auto && cool===0 && (flags&12)){
     direction=Math.abs(P.x)>6 ? -Math.sign(P.x) : Math.sign(input.x)|| (P.x>0?-1:1);
@@ -1461,7 +1490,7 @@ function update(dt) {
     P.roll = THREE.MathUtils.lerp(P.roll, THREE.MathUtils.clamp(-P.vx / 5 * (0.48 + .022 * P.speed) - (dodge>0?direction*.65:0),-.98,.98), 1 - Math.exp(-dt * 6));
     P.pitch = THREE.MathUtils.lerp(P.pitch, P.vy / 3.4 * 0.3, 1 - Math.exp(-dt * 6));
     P.inv = Math.max(0, P.inv - dt); P.cd -= dt;
-    if (input.fire) fire();
+    if (input.fire||surgeTime) fire();
     if (state === 'play' && !SHOT) { P.fuel -= dt * 1.4 * (0.6 + 0.4 * P.speed / SPD_NORM) * (phase === 'fort' ? 1 : 0.3); if (P.fuel <= 0) { P.fuel = 0; killPlayer(); } }
     else P.fuel = Math.max(P.fuel - dt * 2.4, 35);
     // wall crossing

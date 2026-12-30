@@ -3,6 +3,8 @@ const by=id=>document.getElementById(id)
 export function flight({playing,paint,replay}){
   const cfg={mode:'Stick',gain:100,dead:3,invert:false,auto:false,vibe:false,color:'Stock',sky:'Cycle',weather:true}
   try { Object.assign(cfg,JSON.parse(localStorage.getItem('a1-flight8')||'{}')) } catch {}
+  // The old global inversion option also affected touch and keys.
+  if(!cfg.gyroAxisV2){cfg.invert=false;cfg.gyroAxisV2=true}
   const save=()=>{try{localStorage.setItem('a1-flight8',JSON.stringify(cfg))}catch{}}
   const shell=document.createElement('div')
   shell.id='flight'
@@ -17,7 +19,7 @@ export function flight({playing,paint,replay}){
       <div id="signal" role="status">Hold your phone in flying position.</div>
       <label>Gain <output id="gainOut"></output><input type="range" id="gain" min="40" max="200" step="5"></label>
       <label>Dead zone <output id="deadOut"></output><input type="range" id="dead" min="0" max="12"></label>
-      <label>Invert climb / dive<input type="checkbox" id="invert"></label>
+      <label>Invert gyro only<input type="checkbox" id="invert"></label>
       </section>
       <section><h3>02 / AIRCRAFT</h3>
       <label>Finish<select id="color"><option>Stock</option><option>Arctic</option><option>Ember</option><option>Jade</option></select></label>
@@ -25,11 +27,11 @@ export function flight({playing,paint,replay}){
       <label>Dynamic weather<input type="checkbox" id="weather"></label>
       <label>Auto fire<input type="checkbox" id="auto"></label>
       <label>Haptics<input type="checkbox" id="vibe"></label>
-      <p>Drag the center to steer. Hold top or bottom for boost or brake. Tap left to evade, right to roll. Quick phone tilts trigger the same actions.</p>
+      <p>Drag the center to steer. Hold top or bottom for boost or brake. Tap left to evade, right to roll. Tilt forward to climb. SURGE (F) gives 5 seconds of automatic spread fire, then recharges for 30 seconds.</p>
       <p>Shift · Boost &nbsp; B · Brake &nbsp; R · Roll &nbsp; E · Evade &nbsp; C · Camera</p>
       </section></div>
     </aside>
-    <div id="flying" hidden>
+    <div id="flying" hidden><button id="surge" type="button">SURGE</button>
 
       <div id="status8"></div><div id="threat"></div><div id="reticle" hidden><span></span></div>
       <canvas id="radar8" width="200" height="200"></canvas>
@@ -171,9 +173,9 @@ export function flight({playing,paint,replay}){
         const n=tilt[i], amount=Math.max(0,Math.abs(n)-cfg.dead)
         filtered[i]+=(clamp(Math.sign(n)*amount*cfg.gain/2000)-filtered[i])*(1-Math.exp(-dt*14))
       }
-      input.x=filtered[0];input.alt=filtered[1]
+      input.x=filtered[0];input.alt=cfg.invert?filtered[1]:-filtered[1]
     }
-    if(cfg.invert)input.alt*=-1
+
     input.fire ||= cfg.auto
     const active=motion&&performance.now()<pulseUntil?pulse:''
     const flags=[held.boost||active==='boost'||keys.ShiftLeft||keys.ShiftRight,held.brake||active==='brake'||keys.KeyB,queue.roll,queue.evade]

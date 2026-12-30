@@ -208,6 +208,26 @@ window.runQA=async()=>{
   check('normal slow tilt',flick(20,27,360)===0)
   check('no diagonal misfire',flick(40,28)===0)
   delete performance.now
+  toTitle();start();choose('mode','Stick');choose('invert',true)
+  P.y=4;P.vy=0
+  rimAction(0,0,71);ptr(window,'pointermove',px,py-42,71);step(6)
+  check('stick up climbs with saved inversion',P.y>4&&P.vy>0)
+  const topY=P.y
+  ptr(window,'pointermove',px,py+42,71);step(10);check('stick down descends',P.y<topY&&P.vy<0)
+  ptr(window,'pointerup',px,py,71)
+  choose('invert',false);choose('mode','Gyro');el('zero').click();sensor(25,0);sensor(14,0);step(6)
+  check('forward tilt climbs',input.alt>0&&P.vy>0)
+  sensor(36,0);step(8);check('back tilt descends',input.alt<0&&P.vy<0)
+  choose('mode','Stick');toTitle();start();ops.weapon=2
+  const stock=P.missiles
+  tap('surge');step(1)
+  check('surge burst',surgeTime===5&&shots.length>=6&&P.missiles===stock&&ops.weapon===2)
+  check('surge replay flag',!!(tape.frames[0][5]&16))
+  step(30);tap('surge');step(1);check('no stacking',surgeTime<4&&surgeTime>3)
+  step(69);check('surge ends',!surgeTime&&recharge===30&&P.missiles===stock)
+  tap('surge');step(1);check('cooldown blocks',!surgeTime&&recharge>29)
+  recharge=.05;step(1);key('KeyF');step(1);key('KeyF',false);check('recharged shortcut',surgeTime===5)
+  toTitle();start();check('fresh run',!surgeTime&&!recharge)
   toTitle();start();P.z=-99;P.y=3;P.inv=0;phase='fort';step(1)
   window.drawAfterResize=()=>{step(1);composer.render()};hud.banner.style.display='none';composer.render()
   return checks

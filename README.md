@@ -1,4 +1,4 @@
-# Alpha1 Fortress 3D · V9.1
+# Alpha1 Fortress 3D · V9.2
 
 Open the private HTTPS preview on a phone for motion controls. The bundled dist/index.html is playable with the stick or keyboard offline. Some browsers restrict sensor access outside HTTPS.
 
@@ -23,7 +23,7 @@ The five-boss rotation repeats at higher stages. Hex-Core fires a fan, Sun Lance
 
 Open Flight Setup in the hangar or pause menu. Hold your phone in its playing position, select Enable gyro and grant permission if asked. The first orientation sample centers steering. Recenter resets the neutral angle. Hybrid lets the stick take priority. Gyro gives tilt priority while fresh data is available. Stick works without sensors. For a gesture, flick quickly from neutral and return to center before the next flick. Boost and brake gestures last 0.7 seconds.
 
-Gain changes how quickly tilt reaches maximum steering. Dead zone ignores small movements. Invert reverses climb and dive. Haptics use the browser vibration API when available. Tilt uses browser device orientation, which may combine several sensors. Settings stay in this browser when storage is enabled.
+Gain changes how quickly tilt reaches maximum steering. Dead zone ignores small movements. Forward tilt climbs and back tilt dives. Invert applies only to gyro. Stick up always climbs. Tap SURGE or press F for five seconds of automatic spread fire without spending missiles or bombs. Recharge takes 30 seconds. Haptics use the browser vibration API when available. Tilt uses browser device orientation, which may combine several sensors. Settings stay in this browser when storage is enabled.
 
 ## Flight
 

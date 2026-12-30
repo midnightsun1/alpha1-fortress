@@ -14,8 +14,8 @@ s = s.replace(/(<style name="AppTheme.NoActionBar"[^>]*>)/, '$1\n        <item n
 writeFileSync(st, s);
 const gradle = 'android/app/build.gradle';
 const app = readFileSync(gradle, 'utf8');
-const updated = app.replace(/versionCode\s+\d+/, 'versionCode 2').replace(/versionName\s+"[^"]*"/, 'versionName "9.1.0"');
-if (!updated.includes('versionCode 2') || !updated.includes('versionName "9.1.0"')) throw new Error('Unexpected Gradle version fields');
+const updated = app.replace(/versionCode\s+\d+/, 'versionCode 3').replace(/versionName\s+"[^"]*"/, 'versionName "9.2.0"');
+if (!updated.includes('versionCode 3') || !updated.includes('versionName "9.2.0"')) throw new Error('Unexpected Gradle version fields');
 writeFileSync(gradle, updated);
 // 2) launcher icons from resources/icon.png (drop the adaptive xml so the PNGs are used)
 const anydpi = `${A}/res/mipmap-anydpi-v26`;
